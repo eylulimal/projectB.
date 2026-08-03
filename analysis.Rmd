@@ -1,0 +1,74 @@
+---
+title: "Exploratory Data Analysis-projectB"
+author: "Eylul"
+date: "2026-07-31"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  fig.path = "figures/",
+  fig.width = 8,
+  fig.height = 5
+)
+```
+
+```{r}
+library(tidyverse)
+library(patchwork)
+
+
+set.seed(42)
+
+metadata = read.csv("data/metadata.csv")
+measurements = read.csv("data/measurements.csv")
+
+df = left_join(metadata, measurements, by = "sample_id") %>% mutate(
+  group = factor(group, levels = c("Control", "Treatment")),
+  sex = factor(sex),
+  batch = factor(batch)
+)
+head(df)
+summary(df)
+```
+
+
+```{r plots}
+p1 <- ggplot(df, aes(x = biomarker_ng_ml))  +
+  geom_histogram(bins = 15, fill = "#2b5c8f", color="white", alpha = 0.8)  +
+      labs(title = "Biomarker Histogram", x = "Biomarker (ng/mL)")  +
+  theme_minimal()
+
+p2 <- ggplot(df, aes(x = biomarker_ng_ml)) + 
+  geom_density(fill = "#d95f02", alpha = 0.5) +
+  labs(title = "Density Plot", x = "Biomarker (ng/mL)") +
+  theme_minimal()
+    
+    p1 + p2
+    
+  ggplot(df, aes(x = group, y = biomarker_ng_ml, fill = group)) +
+    geom_violin(alpha = 0.3, color = NA) +
+    geom_boxplot(width = 0.2, alpha = 0.7, outlier.shape = NA) +
+    geom_jitter(width = 0.1, size = 2.5, alpha = 0.8, aes(color = group)) +
+    scale_fill_manual(values = c("#377eb8", "#e41a1c")) +
+    scale_color_manual(values = c("#377eb8", "#e41a1c")) +
+    labs(title = "Control vs Treatment", x = "Group", y = "Biomarker (ng/ml)") +
+    theme_minimal() +
+    theme(legend.position = "none")
+```
+
+
+```{r}
+sessionInfo()
+```
+
+
+
