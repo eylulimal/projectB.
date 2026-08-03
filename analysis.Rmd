@@ -42,7 +42,18 @@ head(df)
 summary(df)
 ```
 
-
+The data files used in this analysis were loaded into the workspace and merged using common identifier keys prior to data processing and visualization.
+```{r summary-table}
+ library(knitr)
+ 
+ df %>%
+   group_by(group) %>%
+   summarise(
+     Sample_Size = n(),
+     Mean_Biomarker = mean(biomarker_ng_ml, na.rm = TRUE),
+     SD_Biomarker = sd(biomarker_ng_ml, na.rm = TRUE)) %>%
+kable(caption = "Summary Statistics of Biomarker Levels by Group", digits = 2)
+```
 ```{r plots}
 p1 <- ggplot(df, aes(x = biomarker_ng_ml))  +
   geom_histogram(bins = 15, fill = "#2b5c8f", color="white", alpha = 0.8)  +
